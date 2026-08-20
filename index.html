@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Битва Ogabek vs Gayrat</title>
+
+    <style>
+        body {
+            background: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: orange;
+        }
+
+        .battle {
+            max-width: 500px;
+            margin: auto;
+            background: #222;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .fighters {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .fighter {
+            width: 45%;
+        }
+
+        .hp-bar {
+            background: #555;
+            height: 25px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .hp {
+            background: limegreen;
+            height: 100%;
+            width: 100%;
+            transition: width 0.3s;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .attack {
+            background: #e53935;
+            color: white;
+        }
+
+        .heal {
+            background: #43a047;
+            color: white;
+        }
+
+        .run {
+            background: #555;
+            color: white;
+        }
+
+        #log {
+            margin-top: 20px;
+            background: #000;
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 80px;
+            text-align: left;
+        }
+
+        #restart {
+            display: none;
+            background: orange;
+            color: black;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="battle">
+
+    <h1>🔥 БИТВА НАЧИНАЕТСЯ! 🔥</h1>
+
+    <div class="fighters">
+
+        <div class="fighter">
+            <h2>Ogabek</h2>
+            <p id="playerHP">❤️ 100/100</p>
+
+            <div class="hp-bar">
+                <div class="hp" id="playerBar"></div>
+            </div>
+        </div>
+
+        <div class="fighter">
+            <h2>Gayrat</h2>
+            <p id="enemyHP">❤️ 100/100</p>
+
+            <div class="hp-bar">
+                <div class="hp" id="enemyBar"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <button class="attack" onclick="attack()">
+        👊 ДАТЬ ПО ЕБАЛУ
+    </button>
+
+    <button class="heal" onclick="heal()">
+        💊 ПОДРОЧИТЬ
+    </button>
+
+    <button class="run" onclick="runAway()">
+        🏃 СЪЕБАТЬ
+    </button>
+
+    <button id="restart" onclick="restartGame()">
+        🔄 ИГРАТЬ СНОВА
+    </button>
+
+    <div id="log">
+        🔥 Битва началась!
+    </div>
+
+</div>
+
+<script>
+
+let playerHP = 100;
+let enemyHP = 100;
+
+const playerDamage = 25;
+const enemyDamage = 20;
+
+let gameOver = false;
+
+
+// АТАКА ИГРОКА
+function attack() {
+
+    if (gameOver) return;
+
+    let hit = Math.floor(Math.random() * playerDamage) + 1;
+
+    // 20% шанс крита
+    if (Math.random() * 100 < 20) {
+
+        hit *= 2;
+
+        addLog("💥 КРИТИЧЕСКИЙ УДАР!");
+    }
+
+    enemyHP -= hit;
+
+    if (enemyHP < 0) {
+        enemyHP = 0;
+    }
+
+    addLog("👊 Ogabek нанёс " + hit + " урона Gayrat!");
+
+    updateScreen();
+
+    // Проверяем победу
+    if (enemyHP <= 0) {
+
+        gameOver = true;
+
+        addLog("🏆 ЕБАТЬ КАК! ТЫ ПОБЕДИЛ!");
+
+        document.getElementById("restart").style.display = "block";
+
+        disableButtons();
+
+        return;
+    }
+
+
+    // Враг атакует
+    enemyAttack();
+}
+
+
+// АТАКА ВРАГА
+function enemyAttack() {
+
+    let hit = Math.floor(Math.random() * enemyDamage) + 1;
+
+    playerHP -= hit;
+
+    if (playerHP < 0) {
+        playerHP = 0;
+    }
+
+    addLog("👊 Gayrat нанёс " + hit + " урона Ogabek!");
+
+    updateScreen();
+
+
+    // Проверяем поражение
+    if (playerHP <= 0) {
+
+        gameOver = true;
+
+        addLog("💀 ХА ЛОХ ПРОЕБАЛ!");
+
+        document.getElementById("restart").style.display = "block";
+
+        disableButtons();
+    }
+}
+
+
+// ЛЕЧЕНИЕ
+function heal() {
+
+    if (gameOver) return;
+
+    let amount = Math.floor(Math.random() * 15) + 5;
+
+    playerHP += amount;
+
+    if (playerHP > 100) {
+        playerHP = 100;
+    }
+
+    addLog("❤️ Ogabek восстановил " + amount + " HP!");
+
+    updateScreen();
+
+    // После лечения враг атакует
+    enemyAttack();
+}
+
+
+// ПОБЕГ
+function runAway() {
+
+    if (gameOver) return;
+
+    gameOver = true;
+
+    addLog("🏃 БЛЯ ПОХОДУ ПОШЕЛ ДАЛЬШЕ РЕПОСТИТЬ ТУ РЫЖУЮ.");
+
+    document.getElementById("restart").style.display = "block";
+
+    disableButtons();
+}
+
+
+// ОБНОВЛЕНИЕ ЭКРАНА
+function updateScreen() {
+
+    document.getElementById("playerHP").innerText =
+        "❤️ " + playerHP + "/100";
+
+    document.getElementById("enemyHP").innerText =
+        "❤️ " + enemyHP + "/100";
+
+
+    document.getElementById("playerBar").style.width =
+        playerHP + "%";
+
+    document.getElementById("enemyBar").style.width =
+        enemyHP + "%";
+}
+
+
+// ЖУРНАЛ
+function addLog(text) {
+
+    let log = document.getElementById("log");
+
+    log.innerHTML += "<br>" + text;
+
+    log.scrollTop = log.scrollHeight;
+}
+
+
+// ОТКЛЮЧЕНИЕ КНОПОК
+function disableButtons() {
+
+    document.querySelector(".attack").disabled = true;
+    document.querySelector(".heal").disabled = true;
+    document.querySelector(".run").disabled = true;
+}
+
+
+// НОВАЯ ИГРА
+function restartGame() {
+
+    playerHP = 100;
+    enemyHP = 100;
+
+    gameOver = false;
+
+    document.getElementById("restart").style.display = "none";
+
+    document.querySelector(".attack").disabled = false;
+    document.querySelector(".heal").disabled = false;
+    document.querySelector(".run").disabled = false;
+
+    document.getElementById("log").innerHTML =
+        "🔥 Битва началась!";
+
+    updateScreen();
+}
+
+</script>
+
+</body>
+</html>
